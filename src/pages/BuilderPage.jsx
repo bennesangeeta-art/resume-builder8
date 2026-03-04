@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import ResumePreview from '../components/ResumePreview';
-import ATSCircularScore from '../components/ATSCircularScore';
+import ATSScoreMeter from '../components/ATSScoreMeter';
 import TemplatePicker from '../components/TemplatePicker';
 import ColorThemePicker from '../components/ColorThemePicker';
 import Toast from '../components/Toast';
@@ -388,8 +388,8 @@ function BuilderPage() {
             }}
           />
           
-          {/* ATS Circular Score with Suggestions */}
-          <ATSCircularScore resumeData={resumeData} />
+          {/* ATS Score Meter */}
+          <ATSScoreMeter resumeData={resumeData} />
           
           <div className="preview-wrapper">
             <ResumePreview 
