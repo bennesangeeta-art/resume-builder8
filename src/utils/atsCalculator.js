@@ -1,6 +1,7 @@
 /**
- * ATS Score Calculator v1 (Deterministic)
+ * ATS Score Calculator v2 (Deterministic)
  * Calculates score from 0-100 based on resume content
+ * Updated with new scoring rules
  */
 
 export const calculateATSScore = (resumeData) => {
@@ -9,85 +10,124 @@ export const calculateATSScore = (resumeData) => {
   let score = 0;
   const suggestions = [];
 
-  // +15 if summary length is 40–120 words
-  if (resumeData.summary) {
-    const wordCount = resumeData.summary.trim().split(/\s+/).length;
-    if (wordCount >= 40 && wordCount <= 120) {
+  // +10 if name provided
+  if (resumeData.personalInfo?.name && resumeData.personalInfo.name.trim() !== '') {
+    score += 10;
+  } else {
+    suggestions.push('Add your full name (+10 points)');
+  }
+
+  // +10 if email provided
+  if (resumeData.personalInfo?.email && resumeData.personalInfo.email.trim() !== '') {
+    score += 10;
+  } else {
+    suggestions.push('Add your email address (+10 points)');
+  }
+
+  // +10 if summary > 50 chars
+  if (resumeData.summary && resumeData.summary.length > 50) {
+    score += 10;
+  } else if (!resumeData.summary || resumeData.summary.length <= 50) {
+    suggestions.push('Write a longer professional summary (>50 characters) (+10 points)');
+  }
+
+  // +15 if at least 1 experience entry with bullets/description
+  if (resumeData.experience && resumeData.experience.length >= 1) {
+    const hasDescription = resumeData.experience.some(exp => 
+      exp.description && exp.description.trim() !== ''
+    );
+    if (hasDescription) {
       score += 15;
-    } else if (wordCount < 40) {
-      suggestions.push('Write a stronger summary (40–120 words).');
     } else {
-      suggestions.push('Shorten your summary to 40–120 words.');
+      suggestions.push('Add descriptions to your experience entries (+15 points)');
     }
   } else {
-    suggestions.push('Add a professional summary.');
+    suggestions.push('Add at least one work experience (+15 points)');
   }
 
-  // +10 if at least 2 projects
-  if (resumeData.projects && resumeData.projects.length >= 2) {
-    score += 10;
-  } else if (!resumeData.projects || resumeData.projects.length < 2) {
-    suggestions.push('Add at least 2 projects.');
-  }
-
-  // +10 if at least 1 experience entry
-  if (resumeData.experience && resumeData.experience.length >= 1) {
+  // +10 if at least 1 education entry
+  if (resumeData.education && resumeData.education.length >= 1) {
     score += 10;
   } else {
-    suggestions.push('Add work experience.');
+    suggestions.push('Add your education background (+10 points)');
   }
 
-  // +10 if skills list has ≥ 8 items (counting all categories)
+  // +10 if at least 5 skills added
   const totalSkills = (resumeData.skills?.technical?.length || 0) + 
                      (resumeData.skills?.softSkills?.length || 0) + 
                      (resumeData.skills?.tools?.length || 0);
   
-  if (totalSkills >= 8) {
+  if (totalSkills >= 5) {
     score += 10;
-  } else if (totalSkills < 8) {
-    const remaining = Math.max(0, 8 - totalSkills);
-    suggestions.push(`Add more skills (target 8+, currently need ${remaining} more).`);
+  } else if (totalSkills < 5) {
+    const remaining = Math.max(0, 5 - totalSkills);
+    suggestions.push(`Add more skills (need ${remaining} more to reach 5) (+10 points)`);
   }
 
-  // +10 if GitHub or LinkedIn link exists
-  const hasGithub = resumeData.links?.github && resumeData.links.github.trim() !== '';
-  const hasLinkedin = resumeData.links?.linkedin && resumeData.links.linkedin.trim() !== '';
-  if (hasGithub || hasLinkedin) {
+  // +10 if at least 1 project added
+  if (resumeData.projects && resumeData.projects.length >= 1) {
     score += 10;
   } else {
-    suggestions.push('Add GitHub or LinkedIn profile link.');
+    suggestions.push('Add at least one project (+10 points)');
   }
 
-  // +15 if any experience/project bullet contains a number (%, X, k, etc.)
-  const hasNumbers = checkForNumbers(resumeData.experience) || 
-                    checkForProjectsNumbers(resumeData.projects);
-  if (hasNumbers) {
-    score += 15;
+  // +5 if phone provided
+  if (resumeData.personalInfo?.phone && resumeData.personalInfo.phone.trim() !== '') {
+    score += 5;
   } else {
-    suggestions.push('Add measurable impact (numbers, %, $, k) in experience/project bullets.');
+    suggestions.push('Add your phone number (+5 points)');
   }
 
-  // +10 if education section has complete fields
-  if (resumeData.education && resumeData.education.length > 0) {
-    const hasCompleteEducation = resumeData.education.some(edu => 
-      edu.degree && edu.school && edu.year
-    );
-    if (hasCompleteEducation) {
+  // +5 if LinkedIn provided
+  if (resumeData.links?.linkedin && resumeData.links.linkedin.trim() !== '') {
+    score += 5;
+  } else {
+    suggestions.push('Add your LinkedIn profile (+5 points)');
+  }
+
+  // +5 if GitHub provided
+  if (resumeData.links?.github && resumeData.links.github.trim() !== '') {
+    score += 5;
+  } else {
+    suggestions.push('Add your GitHub profile (+5 points)');
+  }
+
+  // +10 if summary contains action verbs
+  if (resumeData.summary) {
+    const hasActionVerbs = checkForActionVerbs(resumeData.summary);
+    if (hasActionVerbs) {
       score += 10;
     } else {
-      suggestions.push('Complete all education fields (degree, school, year).');
+      suggestions.push('Use action verbs in summary (built, led, designed, improved) (+10 points)');
     }
-  } else {
-    suggestions.push('Add education information.');
   }
 
   // Cap at 100
   score = Math.min(score, 100);
 
-  // Limit suggestions to 3 max
-  const limitedSuggestions = suggestions.slice(0, 3);
+  // Limit suggestions to top priorities (max 5)
+  const limitedSuggestions = suggestions.slice(0, 5);
 
   return { score, suggestions: limitedSuggestions };
+};
+
+/**
+ * Check if summary contains action verbs
+ */
+const checkForActionVerbs = (text) => {
+  if (!text) return false;
+  
+  const actionVerbs = [
+    'built', 'lead', 'led', 'designed', 'improved', 'created',
+    'developed', 'managed', 'implemented', 'optimized', 'increased',
+    'reduced', 'launched', 'architected', 'engineered', 'delivered',
+    'achieved', 'drove', 'spearheaded', 'executed', 'transformed'
+  ];
+  
+  const lowerText = text.toLowerCase();
+  return actionVerbs.some(verb => 
+    new RegExp(`\\b${verb}\\b`, 'i').test(lowerText)
+  );
 };
 
 /**
@@ -122,20 +162,16 @@ const checkForProjectsNumbers = (projects) => {
  * Get score label based on score range
  */
 export const getScoreLabel = (score) => {
-  if (score >= 90) return 'Excellent';
-  if (score >= 75) return 'Good';
-  if (score >= 60) return 'Fair';
-  if (score >= 40) return 'Needs Improvement';
-  return 'Poor';
+  if (score <= 40) return 'Needs Work';
+  if (score <= 70) return 'Getting There';
+  return 'Strong Resume';
 };
 
 /**
  * Get color for score meter
  */
 export const getScoreColor = (score) => {
-  if (score >= 90) return '#238636';
-  if (score >= 75) return '#2ea043';
-  if (score >= 60) return '#d29922';
-  if (score >= 40) return '#db6d28';
-  return '#da3633';
+  if (score <= 40) return '#d93025'; // Red
+  if (score <= 70) return '#f9ab00'; // Amber
+  return '#1e8e3e'; // Green
 };
