@@ -37,11 +37,15 @@ export const calculateATSScore = (resumeData) => {
     suggestions.push('Add work experience.');
   }
 
-  // +10 if skills list has ≥ 8 items
-  if (resumeData.skills && resumeData.skills.length >= 8) {
+  // +10 if skills list has ≥ 8 items (counting all categories)
+  const totalSkills = (resumeData.skills?.technical?.length || 0) + 
+                     (resumeData.skills?.softSkills?.length || 0) + 
+                     (resumeData.skills?.tools?.length || 0);
+  
+  if (totalSkills >= 8) {
     score += 10;
-  } else if (!resumeData.skills || resumeData.skills.length < 8) {
-    const remaining = Math.max(0, 8 - (resumeData.skills?.length || 0));
+  } else if (totalSkills < 8) {
+    const remaining = Math.max(0, 8 - totalSkills);
     suggestions.push(`Add more skills (target 8+, currently need ${remaining} more).`);
   }
 
@@ -55,7 +59,8 @@ export const calculateATSScore = (resumeData) => {
   }
 
   // +15 if any experience/project bullet contains a number (%, X, k, etc.)
-  const hasNumbers = checkForNumbers(resumeData.experience) || checkForNumbers(resumeData.projects);
+  const hasNumbers = checkForNumbers(resumeData.experience) || 
+                    checkForProjectsNumbers(resumeData.projects);
   if (hasNumbers) {
     score += 15;
   } else {
@@ -95,6 +100,20 @@ const checkForNumbers = (items) => {
   
   return items.some(item => {
     const text = Object.values(item).join(' ');
+    return numberPattern.test(text);
+  });
+};
+
+/**
+ * Check if project description or tech stack contains numbers
+ */
+const checkForProjectsNumbers = (projects) => {
+  if (!projects || projects.length === 0) return false;
+  
+  const numberPattern = /(\d+%|\d+k|\$\d+|\d+\.\d+|X\d+|\dx|\d+x)/i;
+  
+  return projects.some(project => {
+    const text = `${project.description || ''} ${project.techStack?.join(' ') || ''}`;
     return numberPattern.test(text);
   });
 };

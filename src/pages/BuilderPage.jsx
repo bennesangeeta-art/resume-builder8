@@ -3,6 +3,8 @@ import ResumePreview from '../components/ResumePreview';
 import ATSScoreMeter from '../components/ATSScoreMeter';
 import TemplateSelector from '../components/TemplateSelector';
 import ExportControls from '../components/ExportControls';
+import SkillsAccordion from '../components/SkillsAccordion';
+import ProjectsAccordion from '../components/ProjectsAccordion';
 import { saveResumeData, loadResumeData } from '../utils/storage';
 import { loadTemplatePreference } from '../utils/templates';
 import './BuilderPage.css';
@@ -38,11 +40,18 @@ const sampleData = {
   ],
   projects: [
     {
-      name: 'E-commerce Platform',
-      description: 'Built a complete e-commerce solution with payment integration'
+      title: 'E-commerce Platform',
+      description: 'Built a complete e-commerce solution with payment integration',
+      techStack: ['React', 'Node.js', 'PostgreSQL'],
+      liveUrl: 'https://example.com',
+      githubUrl: 'https://github.com/johndoe/ecommerce'
     }
   ],
-  skills: ['JavaScript', 'React', 'Node.js', 'Python', 'AWS'],
+  skills: {
+    technical: ['JavaScript', 'React', 'Node.js', 'Python', 'AWS'],
+    softSkills: ['Team Leadership', 'Problem Solving'],
+    tools: ['Git', 'Docker']
+  },
   links: {
     github: 'github.com/johndoe',
     linkedin: 'linkedin.com/in/johndoe'
@@ -64,7 +73,11 @@ function BuilderPage() {
       education: [],
       experience: [],
       projects: [],
-      skills: [],
+      skills: {
+        technical: [],
+        softSkills: [],
+        tools: []
+      },
       links: {
         github: '',
         linkedin: ''
@@ -137,31 +150,7 @@ function BuilderPage() {
     }));
   };
 
-  const addProject = () => {
-    setResumeData(prev => ({
-      ...prev,
-      projects: [...prev.projects, { name: '', description: '' }]
-    }));
-  };
 
-  const updateProject = (index, field, value) => {
-    const updated = resumeData.projects.map((proj, i) => 
-      i === index ? { ...proj, [field]: value } : proj
-    );
-    setResumeData(prev => ({ ...prev, projects: updated }));
-  };
-
-  const removeProject = (index) => {
-    setResumeData(prev => ({
-      ...prev,
-      projects: prev.projects.filter((_, i) => i !== index)
-    }));
-  };
-
-  const handleSkillsChange = (value) => {
-    const skillsArray = value.split(',').map(s => s.trim()).filter(s => s);
-    setResumeData(prev => ({ ...prev, skills: skillsArray }));
-  };
 
   return (
     <div className="builder-page">
@@ -319,47 +308,16 @@ function BuilderPage() {
           </section>
 
           {/* Projects */}
-          <section className="form-section">
-            <div className="section-header">
-              <h3>Projects</h3>
-              <button className="add-btn" onClick={addProject}>+ Add</button>
-            </div>
-            {resumeData.projects.map((proj, index) => (
-              <div key={index} className="entry-card">
-                <div className="form-group">
-                  <label>Project Name</label>
-                  <input
-                    type="text"
-                    value={proj.name}
-                    onChange={(e) => updateProject(index, 'name', e.target.value)}
-                    placeholder="Project Name"
-                  />
-                </div>
-                <div className="form-group">
-                  <label>Description</label>
-                  <textarea
-                    value={proj.description}
-                    onChange={(e) => updateProject(index, 'description', e.target.value)}
-                    placeholder="Project description..."
-                    rows={3}
-                  />
-                </div>
-                <button className="remove-btn" onClick={() => removeProject(index)}>Remove</button>
-              </div>
-            ))}
-          </section>
+          <ProjectsAccordion
+            projects={resumeData.projects}
+            onChange={(newProjects) => setResumeData(prev => ({ ...prev, projects: newProjects }))}
+          />
 
           {/* Skills */}
-          <section className="form-section">
-            <h3>Skills</h3>
-            <input
-              type="text"
-              value={resumeData.skills.join(', ')}
-              onChange={(e) => handleSkillsChange(e.target.value)}
-              placeholder="JavaScript, React, Node.js, Python"
-            />
-            <p className="helper-text">Separate skills with commas</p>
-          </section>
+          <SkillsAccordion
+            skillsData={resumeData.skills}
+            onChange={(newSkills) => setResumeData(prev => ({ ...prev, skills: newSkills }))}
+          />
 
           {/* Links */}
           <section className="form-section">

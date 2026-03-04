@@ -7,8 +7,8 @@ function ResumePreview({ data, template = 'classic' }) {
                   !data.summary && 
                   data.education.length === 0 &&
                   data.experience.length === 0 &&
-                  data.projects.length === 0 &&
-                  data.skills.length === 0;
+                  (!data.projects || data.projects.length === 0) &&
+                  (!data.skills?.technical || data.skills.technical.length === 0);
 
   if (isEmpty) {
     return (
@@ -98,17 +98,47 @@ function ResumePreview({ data, template = 'classic' }) {
       )}
 
       {/* Projects */}
-      {data.projects.length > 0 && (
+      {data.projects && data.projects.length > 0 && (
         <section className="resume-section">
           <h2 className="section-title">Projects</h2>
           {data.projects.map((proj, index) => (
-            <div key={index} className="resume-entry">
-              <div className="entry-name">{proj.name}</div>
+            <div key={index} className="project-card">
+              <div className="project-card-header">
+                <h3 className="project-title">{proj.title}</h3>
+                <div className="project-links">
+                  {proj.liveUrl && (
+                    <a 
+                      href={proj.liveUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="project-link"
+                      title="Live Demo"
+                    >
+                      🔗
+                    </a>
+                  )}
+                  {proj.githubUrl && (
+                    <a 
+                      href={proj.githubUrl} 
+                      target="_blank" 
+                      rel="noopener noreferrer"
+                      className="project-link"
+                      title="GitHub Repository"
+                    >
+                      📦
+                    </a>
+                  )}
+                </div>
+              </div>
               {proj.description && (
-                <>
-                  <p className="entry-description">{proj.description}</p>
-                  <BulletGuidance text={proj.description} />
-                </>
+                <p className="project-description">{proj.description}</p>
+              )}
+              {proj.techStack && proj.techStack.length > 0 && (
+                <div className="project-tech-stack">
+                  {proj.techStack.map((tech, techIndex) => (
+                    <span key={techIndex} className="tech-pill">{tech}</span>
+                  ))}
+                </div>
               )}
             </div>
           ))}
@@ -116,12 +146,42 @@ function ResumePreview({ data, template = 'classic' }) {
       )}
 
       {/* Skills */}
-      {data.skills.length > 0 && (
+      {data.skills && (
         <section className="resume-section">
           <h2 className="section-title">Skills</h2>
-          <div className="skills-list">
-            {data.skills.join(' • ')}
-          </div>
+          
+          {data.skills.technical && data.skills.technical.length > 0 && (
+            <div className="skill-group">
+              <h3 className="skill-group-title">Technical Skills</h3>
+              <div className="skill-pills">
+                {data.skills.technical.map((skill, index) => (
+                  <span key={index} className="skill-pill">{skill}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {data.skills.softSkills && data.skills.softSkills.length > 0 && (
+            <div className="skill-group">
+              <h3 className="skill-group-title">Soft Skills</h3>
+              <div className="skill-pills">
+                {data.skills.softSkills.map((skill, index) => (
+                  <span key={index} className="skill-pill">{skill}</span>
+                ))}
+              </div>
+            </div>
+          )}
+          
+          {data.skills.tools && data.skills.tools.length > 0 && (
+            <div className="skill-group">
+              <h3 className="skill-group-title">Tools & Technologies</h3>
+              <div className="skill-pills">
+                {data.skills.tools.map((skill, index) => (
+                  <span key={index} className="skill-pill">{skill}</span>
+                ))}
+              </div>
+            </div>
+          )}
         </section>
       )}
     </div>
