@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
 import ResumePreview from '../components/ResumePreview';
 import ATSScoreMeter from '../components/ATSScoreMeter';
-import TemplateSelector from '../components/TemplateSelector';
+import TemplatePicker from '../components/TemplatePicker';
+import ColorThemePicker from '../components/ColorThemePicker';
+import Toast from '../components/Toast';
 import ExportControls from '../components/ExportControls';
 import SkillsAccordion from '../components/SkillsAccordion';
 import ProjectsAccordion from '../components/ProjectsAccordion';
 import { saveResumeData, loadResumeData } from '../utils/storage';
-import { loadTemplatePreference } from '../utils/templates';
+import { loadTemplatePreference, loadColorThemePreference } from '../utils/templates';
 import './BuilderPage.css';
 
 const sampleData = {
@@ -88,6 +90,12 @@ function BuilderPage() {
   const [selectedTemplate, setSelectedTemplate] = useState(() => {
     return loadTemplatePreference();
   });
+
+  const [accentColor, setAccentColor] = useState(() => {
+    return loadColorThemePreference();
+  });
+
+  const [showToast, setShowToast] = useState(false);
 
   // Auto-save to localStorage whenever resumeData changes
   useEffect(() => {
@@ -357,14 +365,28 @@ function BuilderPage() {
             <h3>ATS Score & Preview</h3>
           </div>
           
-          {/* Template Selector */}
-          <TemplateSelector 
+          {/* Template Picker */}
+          <TemplatePicker 
             currentTemplate={selectedTemplate}
             onTemplateChange={setSelectedTemplate}
           />
           
-          {/* Export Controls */}
-          <ExportControls resumeData={resumeData} />
+          {/* Color Theme Picker */}
+          <ColorThemePicker
+            selectedColor={accentColor}
+            onColorChange={(color) => {
+              setAccentColor(color);
+            }}
+          />
+          
+          {/* Export Controls with PDF Toast */}
+          <ExportControls 
+            resumeData={resumeData}
+            onPdfDownload={() => {
+              setShowToast(true);
+              setTimeout(() => setShowToast(false), 3000);
+            }}
+          />
           
           {/* ATS Score Meter */}
           <ATSScoreMeter resumeData={resumeData} />
@@ -373,9 +395,17 @@ function BuilderPage() {
             <ResumePreview 
               data={resumeData} 
               template={selectedTemplate}
+              accentColor={accentColor}
             />
           </div>
         </div>
+        
+        {/* Toast Notification */}
+        <Toast 
+          message="PDF export ready! Check your downloads."
+          isVisible={showToast}
+          onClose={() => setShowToast(false)}
+        />
       </div>
     </div>
   );

@@ -1,0 +1,58 @@
+.color-theme-picker {
+  margin-bottom: 24px;
+}
+
+.color-picker-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333333;
+  margin: 0 0 16px 0;
+}
+
+.color-circles {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.color-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 3px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.color-circle:hover {
+  transform: scale(1.1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.color-circle.active {
+  border-color: #0066ff;
+  box-shadow: 0 0 0 2px #0066ff, 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.color-checkmark {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: bold;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+@media (max-width: 600px) {
+  .color-circle {
+    width: 32px;
+    height: 32px;
+  }
+  
+  .color-checkmark {
+    font-size: 16px;
+  }
+}

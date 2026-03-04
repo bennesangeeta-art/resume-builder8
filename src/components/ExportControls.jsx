@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { copyResumeToClipboard, validateResumeForExport } from '../utils/exportUtils';
 import './ExportControls.css';
 
-function ExportControls({ resumeData }) {
+function ExportControls({ resumeData, onPdfDownload }) {
   const [copySuccess, setCopySuccess] = useState(false);
   const [showWarning, setShowWarning] = useState(false);
   const [warnings, setWarnings] = useState([]);
@@ -18,6 +18,10 @@ function ExportControls({ resumeData }) {
     // Trigger browser print after short delay to show warning
     setTimeout(() => {
       window.print();
+      // Notify parent about PDF download
+      if (onPdfDownload) {
+        onPdfDownload();
+      }
     }, 100);
   };
 

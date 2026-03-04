@@ -2,7 +2,7 @@ import { getTemplateClass } from '../utils/templates';
 import BulletGuidance from './BulletGuidance';
 import './ResumePreview.css';
 
-function ResumePreview({ data, template = 'classic' }) {
+function ResumePreview({ data, template = 'classic', accentColor }) {
   const isEmpty = !data.personalInfo.name && 
                   !data.summary && 
                   data.education.length === 0 &&
@@ -22,7 +22,10 @@ function ResumePreview({ data, template = 'classic' }) {
   }
 
   return (
-    <div className={`resume-preview ${getTemplateClass(template)}`}>
+    <div 
+      className={`resume-preview ${getTemplateClass(template)}`}
+      style={{ '--accent-color': accentColor }}
+    >
       {/* Header */}
       <div className="resume-header">
         {data.personalInfo.name && (
